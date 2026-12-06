@@ -34,8 +34,8 @@ Stores structured and narrative observations captured during domiciliary care vi
 | `carer_id` | `VARCHAR(15)` | `NOT NULL` | e.g., `CARER-001` | Pseudonymised/coded identifier for the care worker recording the note; must not be null. |
 | `visit_timestamp` | `TIMESTAMP` | `NOT NULL` | ISO-8601 (`YYYY-MM-DD HH:MM:SS`) | Date and time when the domiciliary visit occurred; must not be in the future relative to ingestion. |
 | `ingestion_timestamp` | `TIMESTAMP` | `NOT NULL` | ISO-8601 (`YYYY-MM-DD HH:MM:SS`) | Date and time when the record entered the pipeline; must be `>= visit_timestamp` (flags late/backdated entries if anomalous). |
-| `care_notes` | `VARCHAR(2000)` | `NULLABLE` | Free text | Free-text observational note from the care visit; trim whitespace and avoid embedding direct identifiers in synthetic/analysed text. |
-| `sit_to_stand_attempts` | `INTEGER` | `NULLABLE` | Integer `>= 0` (typical `0`–`10`) | Number of attempts required to transition from sitting to standing during observed transfer; negative values must fail validation. |
+| `care_notes` | `VARCHAR(2000)` | `NULLABLE` | Free text | Free-text observational note from the care visit; isolated from mathematical risk scoring, trim whitespace, and avoid embedding direct identifiers in synthetic/analysed text. |
+| `sit_to_stand_attempts` | `INTEGER` | `NULLABLE` | Integer `0`–`10` | Number of attempts required to transition from sitting to standing during observed transfer; out-of-range or negative values must fail validation/be quarantined. |
 | `furniture_reliance_flag` | `BOOLEAN` | `NOT NULL` | `TRUE`, `FALSE` | Indicates whether the person relied on household furniture (e.g., tables, sofas, walls) for support/balance. |
 | `walk_confidence_score` | `INTEGER` | `NULLABLE` | Integer `1`–`5` | Structured confidence indicator during walking (`1` = very low confidence/hesitant, `5` = high confidence); out-of-range values must be flagged/quarantined. |
 | `behavior_fear_change` | `VARCHAR(32)` | `NOT NULL` | `none`, `mild_increase`, `notable_increase`, `decrease`, `not_observed` | Observed change in fear or hesitancy around movement/transfers compared with prior visits. |
@@ -51,8 +51,8 @@ Stores longitudinal mobility risk/decline indicators computed from ordered obser
 | `score_id` | `VARCHAR(20)` | `PRIMARY KEY`, `NOT NULL`, `UNIQUE` | e.g., `SCR-000001` | Unique identifier for each calculated trajectory score record. |
 | `patient_user_id` | `VARCHAR(15)` | `FOREIGN KEY -> patient_user.patient_user_id`, `NOT NULL` | Matches `patient_user.patient_user_id` | Links the calculated score to an existing `patient_user` record. |
 | `calculated_timestamp` | `TIMESTAMP` | `NOT NULL` | ISO-8601 (`YYYY-MM-DD HH:MM:SS`) | Timestamp when the trajectory score was computed; must align with point-in-time ordering to prevent data leakage. |
-| `decline_score` | `INTEGER` | `NOT NULL` | Integer `0`–`100` | Composite longitudinal mobility decline/risk index derived from rule-based feature aggregation; must be within `[0, 100]`. |
-| `functional_risk_status` | `ENUM` / `VARCHAR(20)` | `NOT NULL` | `LOW`, `MODERATE`, `HIGH`, `INSUFFICIENT_DATA` | Categorical review tier mapped from `decline_score` and observation completeness to support timely clinical/care review. |
+| `decline_score` | `INTEGER` | `NOT NULL` | Integer `0`–`10` | Composite longitudinal mobility decline/risk index derived from deterministic rule-based feature aggregation; must be strictly within `[0, 10]`. |
+| `functional_risk_status` | `ENUM` / `VARCHAR(20)` | `NOT NULL` | `Green` (`0`–`3`), `Amber` (`4`–`7`), `Red` (`8`–`10`) | Categorical review tier mapped from `decline_score` to support timely community and physiotherapeutic review. |
 
 ---
 
