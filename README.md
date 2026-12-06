@@ -1,16 +1,42 @@
-# Domiciliary Mobility & Functional Risk Pipeline
+# Domiciliary Mobility & Functional Risk Pipeline (MVP)
 
-## Clinical & Operational Context
-Early detection of mobility decline and reduced mobility in community-dwelling older adults receiving domiciliary care is essential to support independence, identify emerging falls risk early, and reduce avoidable hospital admissions. This repository outlines a structured data engineering pipeline using 100% synthetic data to model longitudinal mobility observations, enforce data quality checks, and flag clinical review alerts without conflating distinct information sources.
+> **Governance & Synthetic Data Notice:** All schemas, records, and clinical examples in this repository use **100% synthetic data** created for educational and portfolio demonstration. This pipeline demonstrates operational data quality checks and longitudinal mobility review signals; it does not perform automated clinical diagnosis or replace professional clinical judgement. Designed in alignment with UK GDPR data minimisation principles, the Data Protection Act 2018, and the Caldicott Principles.
 
-## Clinical Domain Rationale
-In domiciliary care, early recognition of mobility decline and functional preservation depends on structured longitudinal records rather than isolated or fragmented notes. Under-reporting of concerns about falling in older adults can be influenced by social stigma and reluctance to disclose vulnerability to professionals, even when experiences are shared with peers, while qualitative findings also distinguish between situational fear of falling and anticipatory fall-related anxiety (Nyman, McKeague and Satchell, 2026). Consistent with the *World Guidelines for Falls Prevention and Management* (Montero-Odasso et al., 2022) and non-clinical scope boundaries (Skills for Care and Skills for Health, 2013; Care Quality Commission, 2022), this design extends the `patient_user`, `carer's_observation_notes`, and `trajectory_score` structure to keep `patient_self_report`, `carer_or_family_observation` (including informal remarks relayed by family members during a visit), and `clinician_functional_assessment` separate so discrepancies trigger sensitive clinical review without overwriting the patient's own report or feeding free-text `care_notes` into automated scoring.
+---
 
-## Methodological & Ethical Limitations
-- **Synthetic data only:** All records are synthetically generated (`Faker` and `pandas`) for demonstration purposes; no real patient, no real carer, or no real service-user data is used.
-- **Triangulation scope:** Nyman, McKeague and Satchell (2026) conducted a qualitative study with older adults (n=22, mean age 75.1 years across six focus groups) and did not interview family members or carers directly or produce a quantitative dataset. Informal family accounts relayed to carers, carer/family observations, and behavioural indicators such as `furniture_reliance_flag` act strictly as operational triangulation signals for clinical review rather than direct equivalents of subjective patient experience or clinical diagnoses. Any real-world deployment would require formal clinical safety governance, validation, and Caldicott review.
-- **Governance:** Aligned with UK GDPR, the Data Protection Act 2018, and Caldicott Principles.
+## 1. Clinical & Operational Context
 
-## Planned Stack & Workflow
-- **Language & Libraries:** Python (`pandas`, `Faker`)
-- **Database / Storage:** SQLite (local prototype) and PostgreSQL (target relational model), with SNOMED-CT concept mapping
+In community domiciliary care, rotating shift schedules and workforce turnover frequently fragment longitudinal visibility into subtle functional decline. Isolated visit observations—such as increased difficulty rising from a chair, new reliance on household furniture for support, or emerging fear of falling—often remain buried in brief narrative notes until a crisis or fall occurs.
+
+Informed by functional assessment principles from the **Sitting-Rising Test (SRT)** (Brito et al., 2012) and UK community physiotherapy practice, this pipeline structures routine, non-clinical care worker observations into a deterministic longitudinal trajectory signal (`0`–`10`) to support early community review and functional preservation.
+
+---
+
+## 2. Architecture & Separation of Concerns
+
+The pipeline enforces a three-entity normalised relational model (`DATA_DICTIONARY.md`) with strict scope boundaries:
+
+1. **`patient_user`**: Baseline synthetic service user context (`patient_user_id`, `date_of_birth`, `baseline_mobility_status`).
+2. **`carer_observation_notes`**: Discrete point-of-care visit observations (`sit_to_stand_attempts`, `furniture_reliance_flag`, `walk_confidence_score`, `behavior_fear_change`) alongside temporal logs (`visit_timestamp`, `ingestion_timestamp`) to support offline-first rural synchronisation. Free-text `care_notes` are strictly isolated from mathematical risk scoring.
+3. **`trajectory_score`**: System-computed longitudinal output (`decline_score` on a `0`–`10` integer scale) mapped to operational review tiers:
+   - **`Green` (`0`–`3`)**: Prevention, maintaining daily routine and independence.
+   - **`Amber` (`4`–`7`)**: Structured monitoring and early community physiotherapy review.
+   - **`Red` (`8`–`10`)**: Priority in-person physiotherapeutic assessment and targeted intervention.
+
+---
+
+## 3. Data Quality & Longitudinal Controls
+
+- **Schema & Domain Validation (`validate_observations`)**: Enforces primary key uniqueness, foreign key referential integrity, chronological consistency (`ingestion_timestamp >= visit_timestamp`), and numerical domain bounds (`sit_to_stand_attempts` in `[0, 10]`, `walk_confidence_score` in `[1, 5]`). Anomalous records are routed to a quarantine log rather than distorting downstream scores.
+- **Patient-Specific Rolling Median Imputation**: Missing numerical metrics are imputed strictly from historical observations of the same `patient_user_id`, capped at **two consecutive visits** before triggering a mandatory administrative and clinical review flag.
+- **Semantic Standardisation**: Reference concepts are mapped to **SNOMED-CT** identifiers (e.g., `282771004` *Difficulty transferring*, `225059002` *Fear of falling*) in `DATA_DICTIONARY.md`.
+
+---
+
+## 4. Repository Structure
+
+```text
+domiciliary-mobility-risk-pipeline/
+├── DATA_DICTIONARY.md   # Relational schema, constraints, quality rules & SNOMED-CT mapping
+├── pipeline_mvp.py      # Synthetic data generator, validation/quarantine & 0-10 trajectory scorer
+└── README.md            # Project overview, governance scope & execution instructions
