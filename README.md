@@ -1,4 +1,4 @@
-# Domiciliary Mobility & Functional Risk Pipeline (MVP)
+﻿# Domiciliary Mobility & Functional Risk Pipeline (MVP)
 
 > **Governance & Synthetic Data Notice:** All schemas, records, and clinical examples in this repository use **100% synthetic data** created for educational and portfolio demonstration. This pipeline demonstrates operational data quality checks and longitudinal mobility review signals; it does not perform automated clinical diagnosis or replace professional clinical judgement. Designed in alignment with UK GDPR data minimisation principles, the Data Protection Act 2018, and the Caldicott Principles.
 
@@ -33,10 +33,27 @@ The pipeline enforces a three-entity normalised relational model (`DATA_DICTIONA
 
 ---
 
-## 4. Repository Structure
+## 4. SQL & Database Layer (PostgreSQL-Compatible)
 
-```text
-domiciliary-mobility-risk-pipeline/
-├── DATA_DICTIONARY.md   # Relational schema, constraints, quality rules & SNOMED-CT mapping
-├── pipeline_mvp.py      # Synthetic data generator, validation/quarantine & 0-10 trajectory scorer
-└── README.md            # Project overview, governance scope & execution instructions
+- **`schema.sql`**: PostgreSQL-compatible DDL defining `patient_user`, `carer_observation_notes`, and `trajectory_score`, with foreign keys (`ON DELETE RESTRICT`), domain `CHECK` constraints, timestamp ordering checks, and query indexes.
+- **`analytics.sql`**: Analytical SQL queries using CTEs, joins, and window functions (`ROW_NUMBER`, `LAG`, rolling `AVG`, and `FILTER` aggregates) for latest risk triage, longitudinal mobility deltas, and offline-first ingestion synchronisation audits.
+
+---
+
+## 5. Repository Structure
+
+- `.gitignore` — Ignores local artefacts such as `__pycache__/`.
+- `DATA_DICTIONARY.md` — Relational schema, constraints, quality rules & SNOMED-CT mapping.
+- `pipeline_mvp.py` — Synthetic data generator, validation/quarantine & 0–10 trajectory scorer.
+- `test_pipeline.py` — Unit tests for validation, quarantine & score bounds.
+- `schema.sql` — PostgreSQL-compatible DDL for the three-entity model.
+- `analytics.sql` — Analytical SQL queries (CTEs, joins & window functions).
+- `README.md` — Project overview, governance scope & execution instructions.
+
+---
+
+## 6. Verification & Execution
+
+Run the unit test suite from the repository root:
+
+    python -m unittest test_pipeline.py -v
