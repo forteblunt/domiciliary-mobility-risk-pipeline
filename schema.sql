@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS carer_observation_notes (
     sit_to_stand_attempts   INTEGER,
     furniture_reliance_flag BOOLEAN NOT NULL,
     walk_confidence_score   INTEGER,
-    behavior_fear_change    VARCHAR(64) NOT NULL, -- Mirrors pipeline_mvp.py field name
+    behaviour_fear_change    VARCHAR(64) NOT NULL, -- Mirrors pipeline_mvp.py field name
 
     CONSTRAINT fk_obs_patient
         FOREIGN KEY (patient_user_id)
@@ -60,3 +60,4 @@ CREATE INDEX IF NOT EXISTS idx_obs_patient_visit
 
 CREATE INDEX IF NOT EXISTS idx_score_patient_calc
     ON trajectory_score (patient_user_id, calculated_at DESC);
+

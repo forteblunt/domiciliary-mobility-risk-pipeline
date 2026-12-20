@@ -17,7 +17,7 @@ Informed by functional assessment principles from the **Sitting-Rising Test (SRT
 The pipeline enforces a three-entity normalised relational model (`DATA_DICTIONARY.md`) with strict scope boundaries:
 
 1. **`patient_user`**: Baseline synthetic service user context (`patient_user_id`, `date_of_birth`, `baseline_mobility_status`).
-2. **`carer_observation_notes`**: Discrete point-of-care visit observations (`sit_to_stand_attempts`, `furniture_reliance_flag`, `walk_confidence_score`, `behavior_fear_change`) alongside temporal logs (`visit_timestamp`, `ingestion_timestamp`) to support offline-first rural synchronisation. Free-text `care_notes` are strictly isolated from mathematical risk scoring.
+2. **`carer_observation_notes`**: Discrete point-of-care visit observations (`sit_to_stand_attempts`, `furniture_reliance_flag`, `walk_confidence_score`, `behaviour_fear_change`) alongside temporal logs (`visit_timestamp`, `ingestion_timestamp`) to support offline-first rural synchronisation. Free-text `care_notes` are strictly isolated from mathematical risk scoring.
 3. **`trajectory_score`**: System-computed longitudinal output (`decline_score` on a `0`–`10` integer scale) mapped to operational review tiers:
    - **`Green` (`0`–`3`)**: Prevention, maintaining daily routine and independence.
    - **`Amber` (`4`–`7`)**: Structured monitoring and early community physiotherapy review.
@@ -57,3 +57,4 @@ The pipeline enforces a three-entity normalised relational model (`DATA_DICTIONA
 Run the unit test suite from the repository root:
 
     python -m unittest test_pipeline.py -v
+

@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -25,7 +25,7 @@ class CarerObservationNote:
     sit_to_stand_attempts: int | None
     furniture_reliance_flag: bool
     walk_confidence_score: int | None
-    behavior_fear_change: str
+    behaviour_fear_change: str
 
 
 @dataclass
@@ -90,7 +90,7 @@ def generate_synthetic_data(seed: int = 42) -> tuple[List[PatientUser], List[Car
                 sit_to_stand_attempts=attempts,
                 furniture_reliance_flag=furniture,
                 walk_confidence_score=confidence,
-                behavior_fear_change=fear,
+                behaviour_fear_change=fear,
             )
             notes.append(note)
             note_counter += 1
@@ -107,7 +107,7 @@ def generate_synthetic_data(seed: int = 42) -> tuple[List[PatientUser], List[Car
             sit_to_stand_attempts=2,
             furniture_reliance_flag=False,
             walk_confidence_score=9,
-            behavior_fear_change="none",
+            behaviour_fear_change="none",
         )
     )
 
@@ -158,8 +158,8 @@ def validate_observations(
         if note.walk_confidence_score is not None and not (1 <= note.walk_confidence_score <= 5):
             errors.append(f"walk_confidence_score out of bounds [1-5]: {note.walk_confidence_score}")
 
-        if note.behavior_fear_change not in ALLOWED_FEAR_CHANGES:
-            errors.append(f"invalid behavior_fear_change value: {note.behavior_fear_change}")
+        if note.behaviour_fear_change not in ALLOWED_FEAR_CHANGES:
+            errors.append(f"invalid behaviour_fear_change value: {note.behaviour_fear_change}")
 
         if errors:
             quarantine_log.append(
@@ -274,7 +274,7 @@ def compute_trajectory_scores(
             "mild_increase": 1.0,
             "notable_increase": 2.0,
         }
-        fear_component = max(fear_weights.get(r.behavior_fear_change, 0.0) for r in recent)  # up to 2 pts
+        fear_component = max(fear_weights.get(r.behaviour_fear_change, 0.0) for r in recent)  # up to 2 pts
 
         raw_score = attempts_component + confidence_component + furniture_component + fear_component
         decline_score = max(0, min(10, int(round(raw_score))))

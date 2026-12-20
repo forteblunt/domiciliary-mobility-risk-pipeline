@@ -1,4 +1,4 @@
-# Data Dictionary — Domiciliary Mobility & Functional Risk Pipeline
+﻿# Data Dictionary — Domiciliary Mobility & Functional Risk Pipeline
 
 > **Governance & Synthetic Data Notice:** All schemas, records, and clinical examples in this repository use 100% synthetic data designed for educational and portfolio demonstration. This pipeline supports operational data quality and longitudinal mobility review signals; it does not perform automated clinical diagnosis or replace professional judgement. Aligned with UK GDPR data minimisation principles and Caldicott awareness.
 
@@ -38,7 +38,7 @@ Stores structured and narrative observations captured during domiciliary care vi
 | `sit_to_stand_attempts` | `INTEGER` | `NULLABLE` | Integer `0`–`10` | Number of attempts required to transition from sitting to standing during observed transfer; out-of-range or negative values must fail validation/be quarantined. |
 | `furniture_reliance_flag` | `BOOLEAN` | `NOT NULL` | `TRUE`, `FALSE` | Indicates whether the person relied on household furniture (e.g., tables, sofas, walls) for support/balance. |
 | `walk_confidence_score` | `INTEGER` | `NULLABLE` | Integer `1`–`5` | Structured confidence indicator during walking (`1` = very low confidence/hesitant, `5` = high confidence); out-of-range values must be flagged/quarantined. |
-| `behavior_fear_change` | `VARCHAR(32)` | `NOT NULL` | `none`, `mild_increase`, `notable_increase`, `decrease`, `not_observed` | Observed change in fear or hesitancy around movement/transfers compared with prior visits. |
+| `behaviour_fear_change` | `VARCHAR(32)` | `NOT NULL` | `none`, `mild_increase`, `notable_increase`, `decrease`, `not_observed` | Observed change in fear or hesitancy around movement/transfers compared with prior visits. |
 
 ---
 
@@ -64,5 +64,5 @@ Use these reference concepts for semantic standardisation and documentation clar
 | :--- | :--- | :--- | :--- |
 | Reduced mobility | `8510008` | Reduced mobility (finding) | `baseline_mobility_status` / `decline_score` context |
 | Difficulty transferring | `282771004` | Difficulty transferring (finding) | `sit_to_stand_attempts` / `furniture_reliance_flag` |
-| Fear of falling | `225059002` | Fear of falling (finding) | `behavior_fear_change` / `walk_confidence_score` |
+| Fear of falling | `225059002` | Fear of falling (finding) | `behaviour_fear_change` / `walk_confidence_score` |
 | Domiciliary care visit | `430193006` | Domiciliary care (regime/therapy) | `carer_observation_notes` (`visit_timestamp`) |
