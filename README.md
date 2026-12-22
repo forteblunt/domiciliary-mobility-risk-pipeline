@@ -58,3 +58,18 @@ Run the unit test suite from the repository root:
 
     python -m unittest test_pipeline.py -v
 
+---
+
+## 7. Governance & Synthetic Data Notice
+
+This repository uses 100% synthetic, non-clinical data for demonstration and portfolio purposes only. It does not provide medical advice, clinical diagnosis, or triage, and is not validated for deployment in live domiciliary care or NHS/UK GDPR production environments.
+
+## 8. Academic Context
+
+This repository is an independent portfolio implementation developed with 100% synthetic, non-clinical data following coursework for IIDS69011 at The University of Manchester. No university handouts, slides, assessment briefs, or submitted workbook files are included.
+
+## 9. Limitations & Next Steps
+
+- **Scoring & weighting:** Trajectory weights and thresholds are demonstration parameters rather than clinically validated rules; `decline_score` is only conceptually inspired by the Sitting-Rising Test (Brito et al., 2012) and is not an equivalent clinical measure.
+- **Data profiling & schema contract:** Synthetic exports (`export_samples.py`) should remain strictly aligned to the actual functions and columns defined in `pipeline_mvp.py` and `schema.sql`, with explicit checks for missingness, quarantine records, and UK English naming (`behaviour_fear_change`).
+- **Future iterations:** Sub-categories under `Amber`, deeper trade-off comparisons against alternative storage engines, and real-world deployment controls (RBAC, encryption, retention, audit logs, and DPIA) remain planned follow-up work rather than completed production guarantees.
